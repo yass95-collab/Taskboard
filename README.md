@@ -1,6 +1,37 @@
 # Taskboard
 Projet DevSecOps Yassine Vadim Yvan
 
+## Démarrage local avec Docker Compose
+
+Prérequis : Docker avec le plugin Compose.
+
+1. Copiez `.env.example` vers `.env` et remplacez `DB_PASSWORD` par une valeur
+   réservée à votre environnement local. Le mot de passe de l'exemple est
+   fictif et ne doit pas être utilisé en production.
+2. À la racine du dépôt, lancez `docker compose up --build`.
+3. Ouvrez <http://localhost:3000>. L'interface est disponible quand la base
+   est prête.
+
+Compose construit l'image `taskboard-web:1.0.0` depuis `app/`, initialise
+PostgreSQL avec `db/init.sql` sur un volume persistant et n'expose que
+l'application sur le port 3000. Les paramètres de connexion de l'application
+respectent le contrat `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+et `APP_PORT`. Pour arrêter les conteneurs sans supprimer les données, utilisez
+`docker compose down`. La commande `docker compose down -v` supprime aussi le
+volume PostgreSQL et toutes les tâches enregistrées.
+
+### Contrat de l'image pour Kubernetes
+
+L'image à utiliser est `taskboard-web:1.0.0` (port conteneur 3000). Elle démarre
+avec `node src/server.js`, tourne sous l'utilisateur non-root `node` et attend
+les six variables d'environnement ci-dessus. Dans Kubernetes, configurez
+`DB_HOST=db`, le port PostgreSQL `5432`, et fournissez le mot de passe via un
+Secret plutôt que dans un manifeste versionné. `/healthz` est indépendant de la
+base pour la liveness ; `/readyz` vérifie la connexion PostgreSQL pour la
+readiness. Pour un cluster local, construisez l'image avec
+`docker build -t taskboard-web:1.0.0 ./app` puis chargez-la dans le cluster
+(par exemple avec `minikube image load taskboard-web:1.0.0`).
+
 ## Revue IA des pull requests
 
 À l'ouverture ou à la réouverture d'une pull request, puis à chaque nouveau
