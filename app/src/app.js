@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const os = require("os");
 const { createTasksRouter } = require("./tasks");
 
 function createApp(db) {
@@ -18,6 +19,11 @@ function createApp(db) {
       res.status(503).json({ status: "unavailable" });
     }
   });
+
+  app.get("/api/info", (req, res) => {
+    res.json({ hostname: os.hostname() });
+  });
+
   app.use(express.static(path.join(__dirname, "..", "public")));
   app.use("/api/tasks", createTasksRouter(db));
 
