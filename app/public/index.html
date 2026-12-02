@@ -16,10 +16,12 @@
     li span { flex: 1; }
     li.done span { text-decoration: line-through; color: #888; }
     #error { color: #b91c1c; min-height: 20px; }
+    #pod { color: #666; font-size: 14px; margin-top: -8px; }
   </style>
 </head>
 <body>
   <h1>TaskBoard</h1>
+  <p id="pod"></p>
   <form id="form">
     <input type="text" id="title" placeholder="Nouvelle tâche" maxlength="255" required>
     <button type="submit" class="add">Ajouter</button>
@@ -94,6 +96,13 @@
         titleInput.value = "";
       });
     });
+
+    fetch("/api/info")
+      .then((response) => response.json())
+      .then((info) => {
+        document.getElementById("pod").textContent = "Servi par : " + info.hostname;
+      })
+      .catch(() => {});
 
     run(async () => {});
   </script>
