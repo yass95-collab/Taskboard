@@ -28,9 +28,18 @@ les six variables d'environnement ci-dessus. Dans Kubernetes, configurez
 `DB_HOST=db`, le port PostgreSQL `5432`, et fournissez le mot de passe via un
 Secret plutôt que dans un manifeste versionné. `/healthz` est indépendant de la
 base pour la liveness ; `/readyz` vérifie la connexion PostgreSQL pour la
-readiness. Pour un cluster local, construisez l'image avec
+readiness. Le StatefulSet PostgreSQL utilise également `pg_isready` comme
+readiness probe : le Pod n'est déclaré prêt que lorsque la base accepte les
+connexions. Pour un cluster local, construisez l'image avec
 `docker build -t taskboard-web:1.0.0 ./app` puis chargez-la dans le cluster
 (par exemple avec `minikube image load taskboard-web:1.0.0`).
+
+## Intégration continue
+
+Le workflow `.github/workflows/ci.yml` s'exécute à chaque push, pull request et
+déclenchement manuel. Il installe les dépendances Node.js, lance les tests
+Node.js et Python, puis construit l'image Docker `taskboard-web:ci` sans la
+publier. Il ne nécessite aucun secret.
 
 ## Revue IA des pull requests
 
