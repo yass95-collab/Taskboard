@@ -9,20 +9,13 @@ metadata:
 data:
   init.sql: |
     CREATE TABLE IF NOT EXISTS tasks (
-      id SERIAL PRIMARY KEY,
-      titre TEXT NOT NULL,
-      terminee BOOLEAN NOT NULL DEFAULT FALSE,
-      date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      id          SERIAL PRIMARY KEY,
+      title       VARCHAR(255) NOT NULL CHECK (char_length(trim(title)) > 0),
+      completed   BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    INSERT INTO tasks (titre, terminee)
-    SELECT 'Configurer le cluster Minikube', TRUE
-    WHERE NOT EXISTS (SELECT 1 FROM tasks);
-
-    INSERT INTO tasks (titre, terminee)
-    SELECT 'Valider le StatefulSet PostgreSQL', FALSE
-    WHERE (SELECT COUNT(*) FROM tasks) = 1;
-
-    INSERT INTO tasks (titre, terminee)
-    SELECT 'Préparer la démo des tests T1 à T9', FALSE
-    WHERE (SELECT COUNT(*) FROM tasks) = 2;
+    INSERT INTO tasks (title, completed) VALUES
+      ('Préparer la soutenance', FALSE),
+      ('Écrire le Dockerfile', FALSE),
+      ('Configurer PostgreSQL', TRUE);
